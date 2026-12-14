@@ -1,0 +1,59 @@
+% GULF: A4 resume layout derived from the original reference CV.
+\documentclass[a4paper,10pt]{article}
+\usepackage[T1]{fontenc}
+\usepackage{helvet}
+\renewcommand{\familydefault}{\sfdefault}
+\ifdefined\XeTeXversion
+  \IfFileExists{gulf-regular.ttf}{%
+    \usepackage{fontspec}
+    \setmainfont{gulf-regular.ttf}[BoldFont=gulf-bold.ttf]
+    \renewcommand{\familydefault}{\rmdefault}
+  }{}
+\fi
+\usepackage[left=18mm,right=16mm,top=12mm,bottom=12mm]{geometry}
+\usepackage{xcolor,graphicx,titlesec,enumitem,needspace}
+\usepackage[hidelinks]{hyperref}
+\hypersetup{pdfsubject={GULF CV}}
+
+\definecolor{gulfaccent}{HTML}{C4530A}
+\newcommand{\gulfRule}{\noindent{\color{gulfaccent}\leaders\hbox{\rule[.45ex]{5pt}{.5pt}\hskip2pt}\hfill\kern0pt}\par}
+\titleformat{\section}{\color{gulfaccent}\bfseries}{}{0pt}{\MakeUppercase}
+\titlespacing*{\section}{0pt}{8pt}{3pt}
+\newcommand{\gulfSection}[1]{\Needspace{3\baselineskip}\gulfRule\section{#1}}
+\newcommand{\gulfSkill}[1]{\textcolor{gulfaccent}{#1}}
+\setlist[itemize]{leftmargin=1.2em,label=\textbullet,itemsep=1pt,topsep=2pt,parsep=0pt}
+\newcommand{\experienceHeader}[3]{%
+  \Needspace{4\baselineskip}\par\addvspace{5pt}%
+  {\color{gulfaccent}\bfseries #1}\par
+  \if\relax\detokenize{#2}\relax\else #2\par\fi
+  \if\relax\detokenize{#3}\relax\else #3\par\fi}
+\newcommand{\techStackRow}[1]{\noindent{\small\gulfSkill{Technologies:} #1}\par}
+
+\setlength{\parindent}{0pt}
+\pagestyle{empty}
+\raggedbottom
+\raggedright
+\urlstyle{same}
+\begin{document}
+
+\begin{minipage}[t]{0.78\linewidth}
+\vspace{0pt}
+{\fontsize{27}{30}\selectfont\color{gulfaccent}\bfseries <<FULL_NAME>>}\par
+{\small\color{gulfaccent} <<TAGLINE>>}\par\smallskip
+{\small <<GULF_CONTACT>>}
+\end{minipage}\hfill
+\begin{minipage}[t]{0.16\linewidth}
+\vspace{0pt}\raggedleft
+\IfFileExists{gulf-portrait.jpg}{\includegraphics[width=16mm]{gulf-portrait.jpg}}{}
+\end{minipage}
+\par\smallskip
+{\centering\color{gulfaccent}\bfseries <<TARGET_ROLE>>\par}
+
+<<SUMMARY_SECTION>>
+<<INTERPERSONAL_SECTION>>
+<<SKILLS_SECTION>>
+<<EXPERIENCE_SECTION>>
+<<PROJECTS_SECTION>>
+<<EDUCATION_SECTION>>
+<<CERTIFICATIONS_SECTION>>
+\end{document}

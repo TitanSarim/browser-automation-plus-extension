@@ -1,0 +1,102 @@
+{
+  "manifest_version": 3,
+  "name": "Apply Control Agent",
+  "version": "0.6.1",
+  "description": "DOM agent for LinkedIn/Indeed/Bayt/Naukrigulf/Google SERP — local Apply Control API. No webdriver.",
+  "permissions": ["storage", "activeTab", "scripting", "tabs", "alarms"],
+  "host_permissions": [
+    "https://www.linkedin.com/*",
+    "https://linkedin.com/*",
+    "https://www.indeed.com/*",
+    "https://indeed.com/*",
+    "https://*.indeed.com/*",
+    "https://www.bayt.com/*",
+    "https://bayt.com/*",
+    "https://www.naukrigulf.com/*",
+    "https://naukrigulf.com/*",
+    "https://www.google.com/*",
+    "https://google.com/*",
+    "https://www.bing.com/*",
+    "http://127.0.0.1:8030/*",
+    "http://localhost:8030/*",
+    "https://*/*",
+    "http://*/*"
+  ],
+  "background": {
+    "service_worker": "background.js"
+  },
+  "action": {
+    "default_title": "Apply Control",
+    "default_popup": "popup.html"
+  },
+  "content_scripts": [
+    {
+      "matches": ["https://www.linkedin.com/*", "https://linkedin.com/*"],
+      "js": [
+        "shared/dom.js",
+        "shared/bridge.js",
+        "content/easy_apply.js",
+        "content/external_apply.js",
+        "content/board_sites.js",
+        "content/command_runner.js",
+        "content/linkedin.js"
+      ],
+      "run_at": "document_idle"
+    },
+    {
+      "matches": ["https://www.indeed.com/*", "https://indeed.com/*", "https://*.indeed.com/*"],
+      "js": [
+        "shared/dom.js",
+        "shared/bridge.js",
+        "content/easy_apply.js",
+        "content/external_apply.js",
+        "content/board_sites.js",
+        "content/command_runner.js",
+        "content/indeed.js"
+      ],
+      "run_at": "document_idle"
+    },
+    {
+      "matches": ["https://www.bayt.com/*", "https://bayt.com/*"],
+      "js": [
+        "shared/dom.js",
+        "shared/bridge.js",
+        "content/easy_apply.js",
+        "content/external_apply.js",
+        "content/board_sites.js",
+        "content/command_runner.js",
+        "content/boot.js"
+      ],
+      "run_at": "document_idle"
+    },
+    {
+      "matches": ["https://www.naukrigulf.com/*", "https://naukrigulf.com/*"],
+      "js": [
+        "shared/dom.js",
+        "shared/bridge.js",
+        "content/easy_apply.js",
+        "content/external_apply.js",
+        "content/board_sites.js",
+        "content/command_runner.js",
+        "content/boot.js"
+      ],
+      "run_at": "document_idle"
+    },
+    {
+      "matches": [
+        "https://www.google.com/*",
+        "https://google.com/*",
+        "https://www.bing.com/*",
+        "https://bing.com/*"
+      ],
+      "js": [
+        "shared/dom.js",
+        "shared/bridge.js",
+        "content/google_serp.js",
+        "content/command_runner.js",
+        "content/boot.js"
+      ],
+      "run_at": "document_idle"
+    }
+  ]
+}

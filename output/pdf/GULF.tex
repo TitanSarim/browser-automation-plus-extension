@@ -1,0 +1,148 @@
+% GULF: A4 resume layout derived from the original reference CV.
+\documentclass[a4paper,10pt]{article}
+\usepackage[T1]{fontenc}
+\usepackage{helvet}
+\renewcommand{\familydefault}{\sfdefault}
+\ifdefined\XeTeXversion
+  \IfFileExists{gulf-regular.ttf}{%
+    \usepackage{fontspec}
+    \setmainfont{gulf-regular.ttf}[BoldFont=gulf-bold.ttf]
+    \renewcommand{\familydefault}{\rmdefault}
+  }{}
+\fi
+\usepackage[left=18mm,right=16mm,top=12mm,bottom=12mm]{geometry}
+\usepackage{xcolor,graphicx,titlesec,enumitem,needspace}
+\usepackage[hidelinks]{hyperref}
+\hypersetup{pdfsubject={GULF CV}}
+
+\definecolor{gulfaccent}{HTML}{C4530A}
+\newcommand{\gulfRule}{\noindent{\color{gulfaccent}\leaders\hbox{\rule[.45ex]{5pt}{.5pt}\hskip2pt}\hfill\kern0pt}\par}
+\titleformat{\section}{\color{gulfaccent}\bfseries}{}{0pt}{\MakeUppercase}
+\titlespacing*{\section}{0pt}{8pt}{3pt}
+\newcommand{\gulfSection}[1]{\Needspace{3\baselineskip}\gulfRule\section{#1}}
+\newcommand{\gulfSkill}[1]{\textcolor{gulfaccent}{#1}}
+\setlist[itemize]{leftmargin=1.2em,label=\textbullet,itemsep=1pt,topsep=2pt,parsep=0pt}
+\newcommand{\experienceHeader}[3]{%
+  \Needspace{4\baselineskip}\par\addvspace{5pt}%
+  {\color{gulfaccent}\bfseries #1}\par
+  \if\relax\detokenize{#2}\relax\else #2\par\fi
+  \if\relax\detokenize{#3}\relax\else #3\par\fi}
+\newcommand{\techStackRow}[1]{\noindent{\small\gulfSkill{Technologies:} #1}\par}
+
+\setlength{\parindent}{0pt}
+\pagestyle{empty}
+\raggedbottom
+\raggedright
+\urlstyle{same}
+\begin{document}
+
+\begin{minipage}[t]{0.78\linewidth}
+\vspace{0pt}
+{\fontsize{27}{30}\selectfont\color{gulfaccent}\bfseries Muhammad Sarim}\par
+{\small\color{gulfaccent} Versatile \& Results-Driven Full-Stack Development Engineer}\par\smallskip
+{\small +966 5303 60214\par Sarimxahid123@gmail.com\par \href{https://www.linkedin.com/in/muhammad-sarim/}{LinkedIn} \textbar{} \href{https://github.com/TitanSarim}{Portfolio}\par Riyadh, KSA (Transferable Iqama)}
+\end{minipage}\hfill
+\begin{minipage}[t]{0.16\linewidth}
+\vspace{0pt}\raggedleft
+\IfFileExists{gulf-portrait.jpg}{\includegraphics[width=16mm]{gulf-portrait.jpg}}{}
+\end{minipage}
+\par\smallskip
+{\centering\color{gulfaccent}\bfseries Full Stack Developer\par}
+
+\gulfSection{Summary}
+\noindent{Full Stack Developer with over 6+ years of experience building scalable, high-performance applications using React, Next.js, Django, and Node.js. Skilled in cloud deployment (AWS), secure API design, and micro-services using Redis and Rabbit-MQ, with a strong focus on performance, maintainability, and great user experiences.}\par
+
+\gulfSection{Interpersonal Skills}
+\noindent\small{Communication -- Critical Thinking -- Problem Solving -- Collaboration -- Attention to Detail -- Leadership}
+
+\gulfSection{Technical Skills}
+{\small
+\noindent\gulfSkill{API \& Integration:} RESTful APIs, Microservices, Event-Driven Architecture, OAuth2, Webhooks, Cron Jobs, System Integration\par\vspace{2pt}
+\noindent\gulfSkill{Backend:} Node.js, NestJS, Django, Strapi, Express.js, RabbitMQ, Redis, Kafka\par\vspace{2pt}
+\noindent\gulfSkill{Cloud \& DevOps:} AWS (S3, EC2, RDS, Lambda, Cognito, SQS), Kubernetes, Docker, Jenkins, CI/CD Pipelines, Terraform\par\vspace{2pt}
+\noindent\gulfSkill{Data:} MongoDB, DynamoDB, PostgreSQL, MySQL, Cosmos DB, Redis, Google BigQuery\par\vspace{2pt}
+\noindent\gulfSkill{Engineering:} Unit Testing (Jest), Agile/Scrum, TDD, Performance Optimization, Code Review, Monolith \& Microservices\par\vspace{2pt}
+\noindent\gulfSkill{Frontend:} React, Next.js, Angular, React Native, Redux, Tailwind CSS, Material UI, Vue\par\vspace{2pt}
+\noindent\gulfSkill{Languages:} JavaScript (ES6+), TypeScript, Go, Python, SQL, GraphQL, C\#, .NET\par\vspace{2pt}
+}
+
+\gulfSection{Professional Experience}
+
+\experienceHeader{Software Engineer}{Jazi - (E-commerce Platform)}{11/2025 - Present, KSA}
+\techStackRow{Vue, React.js, React Native, Expo, Next.js, TypeScript, Node.js, NestJS, Express.js, Django, Socket.IO, Cognito, Microservices, Kafka, OAuth2, Webhooks, SQS, AWS (S3, EC2, RDS, Lambda), Kubernetes, Docker, Jenkins.}
+\begin{itemize}
+  \item Led the architecture and development of a scalable e-commerce platform, owning core systems including Order Management System (OMS) and Warehouse Management System (WMS).
+  \item Designed and implemented event-driven microservices using Kafka and AWS services to ensure high availability and system scalability.
+  \item Engineered complex order workflows covering order processing, inventory synchronization, fulfillment, and real-time tracking.
+  \item Built high-performance backend systems using PostgreSQL and DynamoDB for handling large-scale transactional data.
+  \item Developed internal marketing and campaign management platform enabling business teams to operate independently without engineering dependency.
+  \item Led backend architecture decisions and collaborated cross-functionally with product, operations, and frontend teams.
+\end{itemize}
+
+\experienceHeader{Software Engineer}{Byte Legion}{9/2023 - 11/2024 Rejoin 5/2025 - 10/2025, Hybrid, USA}
+\techStackRow{Vue, React.js, React Native, Expo, Next.js, TypeScript, Node.js, NestJS, Express.js, Django, Socket.IO, Microservices, Kafka, OAuth2, Webhooks, Cron Jobs, AWS (S3, EC2, RDS, Lambda), Kubernetes, Docker, Jenkins, CI/CD.}
+\begin{itemize}
+  \item Collaboration and mentoring cross-functional teams to deliver complex software projects on schedule.
+  \item Directed full-stack development and lifecycle management of web and mobile applications with real-time communication features.
+  \item Architected secure, high-performance systems and optimized APIs, micro-services, and integrations for seamless interoperability.
+  \item Integrated and maintained cloud infrastructure, CI/CD pipelines, and containerized deployments to enhance scalability and efficiency.
+  \item Applied Agile methodologies while upholding code quality, performance optimization, and continuous improvement of deployed solutions.
+\end{itemize}
+
+\experienceHeader{Integration Engineer}{DU Telecom}{12/2024 - 4/2025, Dubai, UAE}
+\techStackRow{Next.js (SSR), React.js, Node.js, Strapi, RESTful APIs, PostgreSQL, Google BigQuery, Microservices, TDD, AWS (S3, EC2, Lambda), CI/CD}
+\begin{itemize}
+  \item Led the development of a high-performing front-end interface, increasing user engagement and client satisfaction.
+  \item Enhanced backend APIs and migrated legacy systems to the cloud, improving scalability and reducing costs.
+  \item Streamlined content management through a headless CMS, enabling faster and more efficient content updates.
+  \item Collaborated with cross-functional teams to deliver multiple web applications on schedule while mentoring junior developers.
+\end{itemize}
+
+\experienceHeader{Software Engineer}{CodeSix}{06/2021 - 08/2023, Lahore, Pak}
+\begin{itemize}
+  \item Developed responsive web applications and RESTful backend APIs utilizing Node.js, Express, Python/Django, and PostgreSQL.
+  \item Built reusable frontend components and optimized database schemas to enhance query latency and throughput.
+  \item Integrated payment gateways, notification microservices, and third-party authentication protocols.
+\end{itemize}
+
+\experienceHeader{Jr Software Engineer}{Systems Limited}{01/2020 - 05/2021, Lahore, Pak}
+\begin{itemize}
+  \item Contributed to enterprise software modules, writing unit tests and developing core service endpoints.
+  \item Participated in agile sprints, bug fixes, and backend performance improvements for client enterprise systems.
+\end{itemize}
+
+
+\gulfSection{Selected Projects}
+
+\experienceHeader{Multi-tenant E-commerce OMS / WMS Platform}{}{Lead Full-Stack Engineer \textbullet{} 2025}
+\begin{itemize}
+  \item Designed order-to-fulfillment workflows with inventory sync, allocation, and real-time shipment tracking.
+  \item Built event-driven services on Kafka/SQS to keep OMS and WMS consistent under peak traffic.
+  \item Delivered admin dashboards and APIs used by operations teams without engineering bottlenecks.
+\end{itemize}
+\techStackRow{Next.js, NestJS, PostgreSQL, Kafka, AWS, Docker, Kubernetes}
+
+\experienceHeader{Real-time Collaboration Suite (Web + Mobile)}{}{Full-Stack Engineer \textbullet{} 2023 -- 2024}
+\begin{itemize}
+  \item Shipped web and Expo mobile clients with live messaging, presence, and notification pipelines.
+  \item Hardened auth (OAuth2/JWT) and API rate limits for multi-tenant workspaces.
+  \item Improved p95 API latency through query tuning, caching, and background job offloading.
+\end{itemize}
+\techStackRow{React, React Native, Node.js, Socket.IO, MongoDB, AWS}
+
+
+\gulfSection{Education}
+{\small
+\noindent \textbf{Bachelor's In Software Engineering (BSSE)}\par\vspace{4pt}
+\noindent \textbf{MBA In Supply Chain Management (on-going)}\par\vspace{4pt}
+}
+
+\gulfSection{Certifications}
+\begin{itemize}
+  \item \textbf{AWS Certified Solutions Architect}
+  \item \textbf{Google Certified MySQL}
+  \item \textbf{MongoDB Certified Document Model}
+  \item \textbf{Cisco Certified CyberOps Associate}
+\end{itemize}
+
+\end{document}

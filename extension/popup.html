@@ -1,0 +1,87 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <title>Apply Control</title>
+    <style>
+      body {
+        margin: 0;
+        width: 280px;
+        font: 13px/1.4 "Segoe UI", sans-serif;
+        color: #14212b;
+        background: #fffcf7;
+      }
+      header {
+        padding: 12px 14px;
+        background: #121a22;
+        color: #eef3f7;
+      }
+      header strong {
+        display: block;
+        font-size: 14px;
+      }
+      header span {
+        opacity: 0.7;
+        font-size: 11px;
+      }
+      main {
+        padding: 12px 14px;
+      }
+      .row {
+        display: flex;
+        justify-content: space-between;
+        margin-bottom: 8px;
+      }
+      .pill {
+        font-size: 11px;
+        font-weight: 600;
+        padding: 2px 8px;
+        border-radius: 999px;
+        background: #ebe7df;
+      }
+      .pill.ok {
+        background: rgba(31, 138, 91, 0.15);
+        color: #1f8a5b;
+      }
+      .pill.bad {
+        background: rgba(194, 59, 59, 0.12);
+        color: #c23b3b;
+      }
+      button {
+        width: 100%;
+        margin-top: 8px;
+        padding: 8px;
+        border: 0;
+        border-radius: 8px;
+        background: #0f6e6e;
+        color: #fff;
+        font-weight: 600;
+        cursor: pointer;
+      }
+      pre {
+        background: #f3f1eb;
+        padding: 8px;
+        border-radius: 8px;
+        font-size: 11px;
+        white-space: pre-wrap;
+        max-height: 120px;
+        overflow: auto;
+      }
+    </style>
+  </head>
+  <body>
+    <header>
+      <strong>Apply Control Agent</strong>
+      <span>v0.5.3 · LinkedIn · Indeed · Bayt · Naukrigulf</span>
+    </header>
+    <main>
+      <div class="row"><span>API</span><span id="api" class="pill">…</span></div>
+      <div class="row"><span>Dry-run</span><span id="dry" class="pill">…</span></div>
+      <div class="row"><span>Kill switch</span><span id="kill" class="pill">…</span></div>
+      <button id="refresh">Refresh status</button>
+      <button id="reloadTabs" style="background:#121a22">Reload LinkedIn/Indeed tabs</button>
+      <pre id="out">Loading…</pre>
+    </main>
+    <script src="popup.js"></script>
+  </body>
+</html>

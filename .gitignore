@@ -1,0 +1,39 @@
+# env / secrets
+.env
+.env.local
+.env.reference.local
+*.pem
+
+# python
+backend/.venv/
+backend/**/__pycache__/
+backend/**/*.py[cod]
+backend/**/.pytest_cache/
+backend/**/*.egg-info/
+.venv/
+__pycache__/
+*.py[cod]
+.pytest_cache/
+*.egg-info/
+
+# node
+frontend/node_modules/
+frontend/dist/
+frontend/.vite/
+
+# data / runtime
+data/
+backend/data/
+*.db
+*.sqlite3
+
+# ide / os
+.idea/
+.vscode/
+*.swp
+.DS_Store
+Thumbs.db
+
+# logs
+*.log
+logs/
