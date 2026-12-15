@@ -21,11 +21,14 @@ frontend/node_modules/
 frontend/dist/
 frontend/.vite/
 
-# data / runtime
+# data / runtime / personal artifacts
 data/
 backend/data/
+output/
 *.db
 *.sqlite3
+*.pdf
+!extension/**/*.pdf
 
 # ide / os
 .idea/
@@ -37,3 +40,8 @@ Thumbs.db
 # logs
 *.log
 logs/
+
+# misc local notes
+.env.reference.local
+*.local.md
+
