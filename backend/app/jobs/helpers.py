@@ -34,9 +34,10 @@ TECH_TOKENS = {
     "full-stack", "software", "programmer", ".net", "dotnet", "dot net",
     "c#", "c sharp", "csharp", "asp.net", "aspnet", "python", "react",
     "angular", "vue", "spring", "microservice", "sde", "tech lead",
-    "golang", "php", "typescript", "javascript", "android", "ios",
+    "golang", "go lang", "go developer", "rust", "php", "typescript", "javascript", "android", "ios",
     "data engineer", "ml engineer", "ai engineer", "platform engineer",
     "cloud engineer", "integration engineer", "solutions architect",
+    "elt", "etl", "forward deployed",
 }
 
 NONTECH_TOKENS = {
@@ -264,7 +265,7 @@ def role_family(title: str) -> str:
         return "dotnet"
     if any(x in t for x in ("frontend", "front-end", "react", "angular", "vue")):
         return "frontend"
-    if any(x in t for x in ("backend", "back-end", "api", "java", "python", "node")):
+    if any(x in t for x in ("backend", "back-end", "api", "java", "python", "node", "golang", "go lang", "go developer", "rust")):
         return "backend"
     if any(x in t for x in ("full stack", "fullstack", "full-stack")):
         return "fullstack"
@@ -317,4 +318,10 @@ def is_relevant_title(title: str, extra_excludes: list[str] | None = None) -> bo
         return False
     if any(tok in t for tok in NONTECH_TOKENS) and not any(tok in t for tok in TECH_TOKENS):
         return False
-    return any(tok in t for tok in TECH_TOKENS) or "engineer" in t or "developer" in t
+    arabic_tech = ("مطور", "مبرمج", "برمجيات", "فول ستاك", "فولستاك", "خلفية", "واجهة")
+    return (
+        any(tok in t for tok in TECH_TOKENS)
+        or "engineer" in t
+        or "developer" in t
+        or any(tok in (title or "") for tok in arabic_tech)
+    )

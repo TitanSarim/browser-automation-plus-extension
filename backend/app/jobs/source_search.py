@@ -158,9 +158,13 @@ def search_url(board: str, title: str, location: str) -> str:
         row = _LOC.get(location) or {}
         q_loc = row.get("naukrigulf_q") or loc.replace("-", " ")
         # jobs-search returns richer -jid- anchors than some category pages
+        slug = _slug(title)
+        loc_slug = _slug(q_loc)
+        # English host + SEO path avoids arabic.naukrigulf.com redirects that
+        # return unrelated local-language cards for generic titles.
         return (
-            "https://www.naukrigulf.com/jobs-search?"
-            f"Keywords={quote_plus(title)}&Location={quote_plus(q_loc)}"
+            f"https://www.naukrigulf.com/{slug}-jobs-in-{loc_slug}"
+            f"?Keywords={quote_plus(title)}&Location={quote_plus(q_loc)}"
         )
     if board == "linkedin":
         return (
@@ -256,7 +260,13 @@ def search_indeed(title: str, location: str, *, client: httpx.Client) -> list[di
         hits = web_search.search_web(query, client=client, days=14, num=10)
         for hit in hits:
             raw_url = hit.get("url") or ""
-            if "indeed." not in raw_url.lower():
+            try:
+                from urllib.parse import urlparse as _up0
+
+                raw_host = (_up0(raw_url).hostname or "").lower()
+            except Exception:  # noqa: BLE001
+                raw_host = ""
+            if not (raw_host == "indeed.com" or raw_host.endswith(".indeed.com")):
                 continue
             snippet = hit.get("snippet") or ""
             raw_title = hit.get("title") or title
@@ -269,6 +279,8 @@ def search_indeed(title: str, location: str, *, client: httpx.Client) -> list[di
             ):
                 continue
             m = jk_re.search(raw_url)
+            if not m:
+                continue
             # Keep regional host when present; otherwise pin to configured market host.
             try:
                 from urllib.parse import urlparse as _up

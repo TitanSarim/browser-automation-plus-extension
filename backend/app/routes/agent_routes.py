@@ -136,11 +136,27 @@ def enqueue(body: EnqueueIn):
     return {"ok": True, "command": cmd}
 
 
+def _extension_version_ok(version: str) -> bool:
+    """Accept 0.6.0 and any newer 0.6.x / 0.7+ poller (exact match previously stalled 0.6.1)."""
+    try:
+        parts = [int(p) for p in str(version or "").strip().split(".") if p != ""]
+    except ValueError:
+        return False
+    while len(parts) < 3:
+        parts.append(0)
+    return tuple(parts[:3]) >= (0, 6, 0)
+
+
 @router.get("/commands/next")
 def commands_next(version: str = ""):
-    if version != "0.6.0":
-        return {"ok": False, "command": None, "error": "Reload extension 0.6.0", **_gates()}
     """Extension polls this (or receives command via heartbeat)."""
+    if not _extension_version_ok(version):
+        return {
+            "ok": False,
+            "command": None,
+            "error": "Reload Apply Control Agent 0.6.0+",
+            **_gates(),
+        }
     if ag.snapshot()["kill_switch"]:
         return {"ok": True, **_gates(), "command": None}
     from sqlmodel import Session

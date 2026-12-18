@@ -55,9 +55,16 @@
           /* keep */
         }
       }
+      let host = "";
+      try {
+        host = new URL(href, location.href).hostname.toLowerCase();
+      } catch (_) {
+        continue;
+      }
       if (wantIndeed) {
-        if (!/indeed\./i.test(href)) continue;
-      } else if (!/linkedin\.com/i.test(href)) {
+        // Query strings often contain "site:sa.indeed.com" — require the real host.
+        if (!(host === "indeed.com" || host.endsWith(".indeed.com"))) continue;
+      } else if (!(host === "linkedin.com" || host.endsWith(".linkedin.com"))) {
         continue;
       }
       // Keep jk query for Indeed; strip other noise.
@@ -98,12 +105,19 @@
       if (seen.has(href)) continue;
 
       if (mode === "indeed" || mode === "indeed_google") {
-        if (!/indeed\./i.test(href)) continue;
-        const jk = (href.match(/[?&]jk=([a-f0-9]+)/i) || [])[1] || "";
+        let host = "";
+        try {
+          host = new URL(href).hostname.toLowerCase();
+        } catch (_) {
+          continue;
+        }
+        if (!(host === "indeed.com" || host.endsWith(".indeed.com"))) continue;
+        const jk =
+          (href.match(/(?:[?&]|%3F|%26)(?:jk|vjk)(?:=|%3D)([a-f0-9]{8,})/i) || [])[1] || "";
+        // Only real job postings — skip Indeed/Google search landing pages.
+        if (!jk && !/\/(viewjob|rc\/clk|pagead\/clk|jobs\/view)/i.test(href)) continue;
         let url = href;
         try {
-          const u = new URL(href);
-          const host = u.hostname.toLowerCase();
           if (jk) url = `https://${host}/viewjob?jk=${jk}`;
         } catch (_) {
           /* keep */

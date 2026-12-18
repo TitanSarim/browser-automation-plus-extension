@@ -51,7 +51,9 @@ class JobConfig(SQLModel, table=True):
         '["Software Engineer","Senior Software Engineer","Team Lead",'
         '"Technical Lead","Full Stack Developer","Backend Developer",'
         '"Senior Backend Developer","Frontend Developer","Solutions Architect",'
-        '"Integration Engineer","AI Engineer",".NET Developer","C# Developer",'
+        '"Integration Engineer","AI Engineer","ELT Developer",'
+        '"Forward Deployed Engineer","Go Developer","Golang Developer",'
+        '"Rust Developer",".NET Developer","C# Developer",'
         '"ASP.NET Developer"]'
     )
     countries_json: str = (

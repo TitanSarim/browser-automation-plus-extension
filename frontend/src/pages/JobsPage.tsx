@@ -191,7 +191,7 @@ export function JobsPage() {
     }
     const needsExt = selected.some((s) => s === 'indeed' || s === 'bayt' || s === 'naukrigulf')
     if (needsExt && extOnline === false) {
-      setMsg({ type: 'error', text: 'Extension offline — reload v0.5.6 first.' })
+      setMsg({ type: 'error', text: 'Extension offline — reload Apply Control Agent first.' })
       return
     }
     setMsg(null)

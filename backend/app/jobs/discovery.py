@@ -50,7 +50,10 @@ _JUNK_TITLES = re.compile(
     r"^(close|relevance|date|language|fresher|category|location|nationality|"
     r"recent search|sort by|next|previous|home|jobs|search|login|register|"
     r"acknowledge|find jobs|review changes|all locations|dubai|abu dhabi|"
-    r"riyadh|qatar|bahrain|uae|ksa|apply|save|easy apply|filters?)$",
+    r"riyadh|qatar|bahrain|uae|ksa|apply|save|easy apply|filters?|"
+    r"images|videos|short videos|forums|maps|news|shopping|any time|"
+    r"past hour|past 24 hours|past week|past month|past year|verbatim|"
+    r"ai mode|finance|tools)$",
     re.I,
 )
 
@@ -107,8 +110,30 @@ def _persist_card(
         return False
     source = (card.get("source") or "").lower()
     job_id = str(card.get("job_id") or helpers.linkedin_job_id_from_url(url) or "")
+    if source == "indeed" and not job_id:
+        mjk = re.search(r"[?&](?:jk|vjk)=([a-f0-9]+)", url or "", re.I)
+        if mjk:
+            job_id = mjk.group(1)
     if job_id and not card.get("job_id"):
         card = {**card, "job_id": job_id}
+    # Reject Google chrome / Indeed search landing pages scraped as "jobs".
+    try:
+        from urllib.parse import urlparse as _urlparse
+
+        host = (_urlparse(url).hostname or "").lower()
+    except Exception:  # noqa: BLE001
+        host = ""
+    if source == "indeed":
+        if not (host == "indeed.com" or host.endswith(".indeed.com")):
+            return False
+        if not (
+            job_id
+            or re.search(r"[?&](?:jk|vjk)=", url or "", re.I)
+            or re.search(r"/(viewjob|rc/clk|pagead/clk|jobs/view)", url or "", re.I)
+        ):
+            return False
+    if source in {"linkedin", "li_google", "li_posts"} and host and not host.endswith("linkedin.com"):
+        return False
     card_location = card.get("location") or ""
     # Hard geo gate: never keep Dubai/UAE/etc. when the search country is KSA.
     # Do NOT pass the search country into `country=` — that would pollute the blob
@@ -143,6 +168,11 @@ def _persist_card(
     if source in BROWSER_BOARDS:
         if helpers.is_blocked_title(title, excludes):
             return False
+        if cfg.strict_match and not helpers.is_relevant_title(title, excludes):
+            targets = [str(t).strip().lower() for t in (titles or []) if str(t).strip()]
+            title_l = title.lower()
+            if not any(t in title_l for t in targets if len(t) >= 6):
+                return False
         # Bayt/Naukrigulf detail URLs must look like real postings
         if source == "bayt" and not re.search(r"/jobs/[^/?#]*-\d{5,}/?$", url or "", re.I):
             return False
@@ -418,8 +448,14 @@ def fetch_jobs(
                 clear_discovery_commands()
                 max_cards = MAX_CARDS_BURST
                 plans: list[tuple[str, str, str]] = []
+                # Board SERPs should search software titles, not "Team Lead"
+                # (Naukrigulf/Bayt otherwise return unrelated Gulf roles).
+                board_titles = [
+                    t for t in titles if helpers.is_relevant_title(t, helpers.loads(cfg.exclude_keywords_json))
+                ] or titles
                 for i, phase in enumerate(sources):
-                    title = titles[i % len(titles)]
+                    pool = board_titles if phase in BROWSER_BOARDS or phase == "indeed" else titles
+                    title = pool[i % len(pool)]
                     country = countries[i % len(countries)]
                     plans.append((phase, title, country))
                 # Extra title×country coverage for LinkedIn jobs + posts + Google LI.
@@ -432,7 +468,7 @@ def fetch_jobs(
                 # Second pass for other boards.
                 primary = [p for p in sources if p in {"indeed", "bayt", "naukrigulf"}]
                 for j, phase in enumerate(primary):
-                    title = titles[(j + 1) % len(titles)]
+                    title = board_titles[(j + 1) % len(board_titles)]
                     country = countries[(j + 1) % len(countries)]
                     plans.append((phase, title, country))
                 # De-dupe exact plans while keeping order.

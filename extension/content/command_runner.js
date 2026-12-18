@@ -1,6 +1,6 @@
 /** Execute agent commands (driven by background poller). */
 (function (global) {
-  const VERSION = "0.6.1";
+  const VERSION = "0.6.2";
 
   // Content scripts share an isolated world (not the page). Wipe leftover
   // intervals/timeouts from older extension builds that had no stopTick().

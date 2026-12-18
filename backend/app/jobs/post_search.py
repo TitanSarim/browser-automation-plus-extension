@@ -184,7 +184,8 @@ def google_indeed_jobs_url(title: str, location: str, *, days: int = 14) -> str:
     row = _LOC.get(location) or {}
     host = row.get("indeed_host") or "www.indeed.com"
     market = row.get("indeed") or helpers.remote_search_market(location) or location
-    # Prefer regional host so KSA searches do not pull ae.indeed.com / Dubai.
-    q = f'site:{host} (viewjob OR "job") "{title}" "{market}"'
+    # Prefer regional host + viewjob so Google returns posting URLs with jk=,
+    # not Indeed search landing pages or Google chrome links.
+    q = f'site:{host}/viewjob "{title}" "{market}"'
     tbs = "qdr:w" if days <= 7 else "qdr:m"
     return f"https://www.google.com/search?q={quote_plus(q)}&hl=en&tbs={tbs}&num=20"

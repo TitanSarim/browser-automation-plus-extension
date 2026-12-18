@@ -165,6 +165,29 @@ async function dispatchCommand(cmd) {
   if (cmd.action === "navigate" && cmd.payload?.url) {
     const dest = String(cmd.payload.url);
     if (!/^https?:/.test(dest)) throw new Error("unsupported_navigation_url");
+    // Discover: reuse an Indeed SERP tab that already passed Cloudflare instead of
+    // reloading sa.indeed.com and hitting "Verify you are human" again.
+    if (!cmd.payload.job_id && /indeed\.com\/jobs/i.test(dest)) {
+      const readyIndeed = (await agentTabs()).find((candidate) => {
+        const u = candidate.url || "";
+        const title = candidate.title || "";
+        return (
+          /indeed\.com\/jobs/i.test(u) &&
+          !/just a moment|security check|additional verification|verify you are human/i.test(title)
+        );
+      });
+      if (readyIndeed?.id) {
+        tab = readyIndeed;
+        await chrome.tabs.update(tab.id, { active: true });
+        await chrome.storage.session.set({ workerTabId: tab.id, workerJobId: null });
+        await apiFetch("/api/agent/commands/ack", "POST", {
+          id: cmd.id,
+          result: { url: tab.url, tabId: tab.id, reused: true },
+          error: null,
+        });
+        return;
+      }
+    }
     if (cmd.payload.job_id && indeedJob(dest) && !sameIndeedJob(tab?.url, dest)) {
       tab = (await agentTabs()).find(candidate => sameIndeedJob(candidate.url, dest)) || tab;
     } else if (!tab && cmd.payload.job_id) {
@@ -356,6 +379,7 @@ async function dispatchCommand(cmd) {
     external_apply_run: 600000,
     easy_apply_run: 600000,
     board_apply_run: 600000,
+    board_discover: 120000,
     li_jobs_discover: 90000,
     li_posts_discover: 90000,
     google_serp_discover: 90000,
@@ -378,16 +402,35 @@ async function dispatchCommand(cmd) {
 
     // Old content scripts reject li_jobs_discover — scrape via injected script.
     const unsupported = /unsupported action/i.test(String(response?.error || ""));
+    const indeedSerpJunk =
+      cmd.action === "google_serp_discover" &&
+      (cmd.payload?.mode === "indeed" || cmd.payload?.board === "indeed") &&
+      (response?.result?.sample || []).some((t) =>
+        /^(images|videos|forums|short videos|ai mode|google account|any time|past )/i.test(
+          String(t || ""),
+        ),
+      );
     const emptyDiscover =
       (cmd.action === "li_jobs_discover" ||
         cmd.action === "li_posts_discover" ||
         cmd.action === "google_serp_discover") &&
       (unsupported ||
+        indeedSerpJunk ||
         response?.result?.status === "empty" ||
         Number(response?.result?.scraped || 0) === 0);
     if (emptyDiscover) {
       const fallback = await linkedInDiscoverFallback(tab.id, cmd);
       if (fallback) response = { result: fallback };
+    }
+    const emptyBoard =
+      cmd.action === "board_discover" &&
+      (unsupported ||
+        response?.result?.status === "empty" ||
+        response?.result?.reason === "platform_verification_required" ||
+        Number(response?.result?.scraped || 0) === 0);
+    if (emptyBoard) {
+      const fallback = await boardDiscoverFallback(tab.id, cmd);
+      if (fallback && Number(fallback.scraped || 0) > 0) response = { result: fallback };
     }
 
     // Indeed Apply opens SmartApply in another tab — follow it and finish there.
@@ -444,6 +487,83 @@ async function dispatchCommand(cmd) {
       },
       error: msg.slice(0, 400),
     });
+  }
+}
+
+async function boardDiscoverFallback(tabId, cmd) {
+  const payload = cmd.payload || {};
+  const board = String(payload.board || payload.mode || "").toLowerCase();
+  const maxCards = Math.max(5, Math.min(25, Number(payload.max_cards) || 20));
+  if (!["indeed", "bayt", "naukrigulf"].includes(board)) return null;
+  try {
+    await new Promise((r) => setTimeout(r, 1500));
+    const injected = await chrome.scripting.executeScript({
+      target: { tabId },
+      func: (boardName, limit, country) => {
+        const cards = [];
+        const seen = new Set();
+        const titleOk = (t) => t && t.length >= 6 && t.length <= 180;
+        if (boardName === "indeed") {
+          const nodes = Array.from(
+            document.querySelectorAll("[data-jk], a[href*='jk='], a[href*='viewjob']"),
+          );
+          for (const node of nodes) {
+            const jk =
+              node.getAttribute?.("data-jk") ||
+              node.querySelector?.("[data-jk]")?.getAttribute("data-jk") ||
+              ((node.href || "").match(/[?&](?:jk|vjk)=([a-f0-9]+)/i) || [])[1] ||
+              "";
+            if (!jk || seen.has(jk)) continue;
+            const titleEl =
+              node.querySelector?.("a.jcs-JobTitle, h2 a, a[data-jk], h2, .jobTitle") || node;
+            const title = String(titleEl.innerText || titleEl.getAttribute?.("aria-label") || "")
+              .replace(/\s+/g, " ")
+              .trim();
+            if (!titleOk(title)) continue;
+            seen.add(jk);
+            const locEl = node.closest?.("[data-jk], .job_seen_beacon, li, article")?.querySelector?.(
+              '[data-testid="text-location"], .companyLocation, [class*="location" i]',
+            );
+            cards.push({
+              job_id: jk,
+              url: `${location.origin}/viewjob?jk=${jk}`,
+              title: title.slice(0, 160),
+              company: "Indeed",
+              location: ((locEl && locEl.innerText) || country || "").replace(/\s+/g, " ").trim().slice(0, 120),
+              description: "",
+              has_easy_apply: true,
+              source: "indeed",
+              apply_channel: "indeed",
+              country: country || "",
+            });
+            if (cards.length >= limit) break;
+          }
+        }
+        return cards;
+      },
+      args: [board, maxCards, payload.country || payload.location || ""],
+    });
+    const cards = injected?.[0]?.result || [];
+    if (!cards.length) {
+      return { status: "empty", scraped: 0, board, via: "background_fallback" };
+    }
+    const ingest = await apiFetch("/api/jobs/ingest-cards", "POST", {
+      cards,
+      country: payload.country || payload.location || "",
+    });
+    const body = ingest?.data || {};
+    return {
+      status: ingest?.ok || body.ok ? "ok" : "ingest_failed",
+      scraped: cards.length,
+      ingest: body,
+      board,
+      via: "background_fallback",
+      sample: cards.slice(0, 6).map((c) => c.title),
+      url: payload.url || "",
+    };
+  } catch (err) {
+    console.warn("[Apply Control] board fallback", err);
+    return null;
   }
 }
 
@@ -562,7 +682,7 @@ async function linkedInDiscoverFallback(tabId, cmd) {
               .slice(0, 160);
           const anchors = Array.from(
             document.querySelectorAll(
-              "#search a[href], #rso a[href], a[href*='linkedin.com'], li.b_algo h2 a[href]",
+              "#search a[href], #rso a[href], a[href*='linkedin.com'], a[href*='indeed.'], li.b_algo h2 a[href]",
             ),
           );
           const links = [];
@@ -580,8 +700,21 @@ async function linkedInDiscoverFallback(tabId, cmd) {
                 href = u.searchParams.get("q") || u.searchParams.get("url") || href;
               } catch (_) {}
             }
-            if (!/linkedin\.com/i.test(href)) continue;
-            const key = href.split("?")[0];
+                    let host = "";
+            try { host = new URL(href).hostname.toLowerCase(); } catch (_) { continue; }
+            const wantIndeed = mode === "indeed" || mode === "indeed_google";
+            if (wantIndeed) {
+              if (!(host === "indeed.com" || host.endsWith(".indeed.com"))) continue;
+            } else if (!(host === "linkedin.com" || host.endsWith(".linkedin.com"))) {
+              continue;
+            }
+            let key = href.split("#")[0];
+            try {
+              const u = new URL(href);
+              const jk = u.searchParams.get("jk") || u.searchParams.get("vjk");
+              if (wantIndeed && jk) key = `${u.origin}/viewjob?jk=${jk}`;
+              else if (!wantIndeed) key = href.split("?")[0];
+            } catch (_) {}
             if (seen.has(key)) continue;
             seen.add(key);
             links.push({
@@ -599,6 +732,25 @@ async function linkedInDiscoverFallback(tabId, cmd) {
           for (const item of links) {
             const href = item.href || "";
             if (seenCard.has(href)) continue;
+            if (mode === "indeed" || mode === "indeed_google") {
+              const jk = ((href.match(/(?:[?&]|%3F|%26)(?:jk|vjk)(?:=|%3D)([a-f0-9]{8,})/i) || [])[1]) || "";
+              if (!jk) continue;
+              seenCard.add(href);
+              cards.push({
+                job_id: jk,
+                url: href,
+                title: (item.title || titleHint || "Indeed job").slice(0, 160),
+                company: "Indeed",
+                location: locationText || country || "",
+                description: item.snippet || "",
+                has_easy_apply: true,
+                source: "indeed",
+                apply_channel: "indeed",
+                country: country || "",
+              });
+              if (cards.length >= limit) break;
+              continue;
+            }
             if (mode === "li_google" || !mode) {
               const m =
                 href.match(/linkedin\.com\/jobs\/view\/(?:[^/?#]*-)?(\d{6,})/i) ||
@@ -798,7 +950,7 @@ async function pollCommands() {
   if (pollBusy) return;
   pollBusy = true;
   try {
-    const res = await apiFetch("/api/agent/commands/next?version=0.6.1", "GET");
+    const res = await apiFetch("/api/agent/commands/next?version=0.6.2", "GET");
     if (!res.ok) return;
     if (res.data?.kill_switch) return;
     const cmd = res.data?.command;

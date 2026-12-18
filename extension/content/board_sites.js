@@ -290,7 +290,7 @@
 
     // Cloudflare / Indeed "Security Check" — wait for pass, then scrape.
     if (looksLikeChallenge()) {
-      for (let i = 0; i < 10; i++) {
+      for (let i = 0; i < 18; i++) {
         await sleep(2500);
         if (!looksLikeChallenge()) break;
       }
